@@ -1,0 +1,29 @@
+<nodes>
+    <!-- West Interchange Zone -->
+    <node id="W_ENTRY" x="50" y="300" type="priority"/>
+    <node id="W_JUNCT" x="220" y="300" type="traffic_light"/>
+
+    <!-- Central Business District (CBD) -->
+    <node id="CBD_WEST" x="380" y="300" type="traffic_light"/>
+    <node id="CBD_EAST" x="460" y="300" type="traffic_light"/>
+
+    <!-- East Destination Zone -->
+    <node id="E_JUNCT" x="620" y="300" type="traffic_light"/>
+    <node id="E_TERMINAL" x="780" y="300" type="priority"/>
+
+    <!-- North Bypass Arterial Corridor -->
+    <node id="N_WEST" x="220" y="480" type="traffic_light"/>
+    <node id="N_MID" x="420" y="520" type="traffic_light"/>
+    <node id="N_EAST" x="620" y="480" type="traffic_light"/>
+
+    <!-- South Boulevard Corridor -->
+    <node id="S_WEST" x="220" y="120" type="traffic_light"/>
+    <node id="S_MID" x="420" y="80" type="traffic_light"/>
+    <node id="S_EAST" x="620" y="120" type="traffic_light"/>
+
+    <!-- Outer District Hubs -->
+    <node id="NW_PORT" x="50" y="480" type="priority"/>
+    <node id="NE_TECH" x="780" y="480" type="priority"/>
+    <node id="SW_CAMPUS" x="50" y="120" type="priority"/>
+    <node id="SE_LOGISTICS" x="780" y="120" type="priority"/>
+</nodes>

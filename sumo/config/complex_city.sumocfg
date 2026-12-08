@@ -1,0 +1,16 @@
+<configuration>
+    <input>
+        <net-file value="../network/complex_city.net.xml"/>
+        <route-files value="../routes/complex_city.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+        <step-length value="1"/>
+    </time>
+    <processing>
+        <collision.action value="none"/>
+        <time-to-teleport value="300"/>
+        <ignore-route-errors value="true"/>
+    </processing>
+</configuration>

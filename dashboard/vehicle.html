@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet Orchestrator | Micro Vehicle Intelligence Cockpit</title>
+    <link rel="stylesheet" href="vehicle.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Top Mission Control Navigation Bar (Section 5) -->
+    <header class="top-nav">
+        <div class="nav-left">
+            <div class="brand-badge">
+                <span class="live-dot"></span>
+                <span class="brand-title">FLEET ORCHESTRATOR</span>
+                <span class="system-status">● SYSTEM ONLINE</span>
+            </div>
+
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">← God's Eye (Macro)</a>
+                <span class="nav-divider">|</span>
+                <span class="nav-link active">Micro Vehicle Intelligence</span>
+                <a href="index.html" class="nav-link">Network Fleet</a>
+                <a href="index.html" class="nav-link">Emergency Corridor</a>
+            </nav>
+        </div>
+
+        <div class="nav-right">
+            <div class="nav-sim-controls">
+                <button id="btnStartSim" class="v-ctrl-btn btn-start" title="Launch SUMO simulation"><span class="icon">&#9658;</span> Start Sim</button>
+                <button id="btnStopSim" class="v-ctrl-btn btn-stop" title="Halt SUMO simulation"><span class="icon">&#9632;</span> Stop</button>
+                <button id="btnResetAll" class="v-ctrl-btn btn-reset" title="Reset system equilibrium"><span class="icon">&#8635;</span> Reset</button>
+                <button id="btnTriggerAccident" class="v-ctrl-btn btn-acc" title="Inject collision on shortest path">🚨 Accident</button>
+                <button id="btnApplyAI" class="v-ctrl-btn btn-ai" title="Execute AI minimum intervention reroute">⚡ AI Reroute</button>
+                <button id="btnTriggerEmergency" class="v-ctrl-btn btn-amb" title="Dispatch ambulance corridor">🚑 Ambulance</button>
+            </div>
+            <div class="comm-pill"><span class="comm-dot green" id="sumoDot"></span> <span id="sumoStatusTxt">SUMO ● ACTIVE</span></div>
+            <div class="comm-pill"><span class="comm-dot amber"></span> CARLA ○ OFFLINE</div>
+            <div class="clock-pill font-mono" id="liveClock">14:32:08</div>
+        </div>
+    </header>
+
+    <!-- Vehicle Cockpit Header (Section 6) -->
+    <section class="vehicle-header">
+        <div class="v-header-main">
+            <div class="v-title-row">
+                <a href="index.html" class="back-btn" title="Return to God's Eye Network View">← View on God's Eye</a>
+                <div class="v-id-group">
+                    <span class="v-icon">🚗</span>
+                    <h1 id="vDisplayId">VEHICLE V032</h1>
+                    <select id="vehicleSelector" class="vehicle-dropdown" title="Switch Inspected Vehicle">
+                        <option value="V032">V032 (Autonomous Focus)</option>
+                        <option value="V018">V018 (Diverted Bypass)</option>
+                        <option value="V022">V022 (Incident Vehicle)</option>
+                        <option value="V001">V001 (Arterial Cruiser)</option>
+                        <option value="AMB-01">AMB-01 (Emergency Ambulance)</option>
+                    </select>
+                </div>
+                <div class="v-badges">
+                    <span class="badge badge-autonomy">AUTONOMOUS</span>
+                    <span class="badge badge-active" id="badgeStatus">● ACTIVE</span>
+                    <span class="badge badge-priority" id="badgePriority">STANDARD PRIORITY</span>
+                    <span class="badge badge-mode" id="badgeMode">L4 FLEET CONNECTED</span>
+                </div>
+            </div>
+
+            <div class="v-meta-grid">
+                <div class="v-meta-item">
+                    <span class="meta-label">ROUTE TRAJECTORY</span>
+                    <span class="meta-val" id="metaRoute">West Entry (Kodungaiyur) &rarr; East Terminal (Chennai Central)</span>
+                </div>
+                <div class="v-meta-item">
+                    <span class="meta-label">CURRENT CORRIDOR</span>
+                    <span class="meta-val text-cyan" id="metaRoad">CENTRAL_ENTRY (R18 Expressway)</span>
+                </div>
+                <div class="v-meta-item">
+                    <span class="meta-label">LANE &amp; HEADING</span>
+                    <span class="meta-val font-mono" id="metaLaneHeading">Lane 2 &bull; East 90&deg;</span>
+                </div>
+                <div class="v-meta-item sync-item">
+                    <span class="meta-label">TELEMETRY SYNC</span>
+                    <span class="meta-val text-green font-mono" id="metaLastSync">Live (182ms latency)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Scenario Interactive Bar (Section 29 & 30) -->
+    <section class="demo-strip">
+        <div class="demo-strip-head">
+            <div class="demo-title">
+                <span class="demo-icon">&#9658;</span>
+                <span class="demo-txt">EXECUTIVE DEMO SCENARIO &bull; V032 INTELLIGENCE LIFECYCLE</span>
+            </div>
+            <div class="demo-btns">
+                <button id="btnStartDemo" class="btn-demo btn-play">&#9658; Run Vehicle Scenario</button>
+                <button id="btnPauseDemo" class="btn-demo btn-pause">&#10074;&#10074; Pause</button>
+                <button id="btnResetDemo" class="btn-demo btn-reset">&#8635; Reset</button>
+            </div>
+        </div>
+
+        <div class="demo-stepper" id="demoStepper">
+            <div class="demo-step active" data-step="1">
+                <span class="step-idx">1</span>
+                <span class="step-text">Normal Journey</span>
+            </div>
+            <span class="step-sep">&rarr;</span>
+            <div class="demo-step" data-step="2">
+                <span class="step-idx">2</span>
+                <span class="step-text">Accident Ahead</span>
+            </div>
+            <span class="step-sep">&rarr;</span>
+            <div class="demo-step" data-step="3">
+                <span class="step-idx">3</span>
+                <span class="step-text">AI Prediction</span>
+            </div>
+            <span class="step-sep">&rarr;</span>
+            <div class="demo-step" data-step="4">
+                <span class="step-idx">4</span>
+                <span class="step-text">Counterfactuals</span>
+            </div>
+            <span class="step-sep">&rarr;</span>
+            <div class="demo-step" data-step="5">
+                <span class="step-idx">5</span>
+                <span class="step-text">Min-Intervention</span>
+            </div>
+            <span class="step-sep">&rarr;</span>
+            <div class="demo-step" data-step="6">
+                <span class="step-idx">6</span>
+                <span class="step-text">V032 Rerouted</span>
+            </div>
+            <span class="step-sep">&rarr;</span>
+            <div class="demo-step" data-step="7">
+                <span class="step-idx">7</span>
+                <span class="step-text">Ambulance Wave</span>
+            </div>
+            <span class="step-sep">&rarr;</span>
+            <div class="demo-step" data-step="8">
+                <span class="step-idx">8</span>
+                <span class="step-text">Network Recovery</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cockpit Main Two-Column Layout -->
+    <main class="cockpit-grid">
+        <!-- LEFT COLUMN: Primary Visualizations & Core Decision Engines -->
+        <section class="cockpit-left">
+            <!-- 1. Primary Vehicle Visualization (Section 7) -->
+            <div class="panel-card live-view-card">
+                <div class="panel-topbar">
+                    <div class="panel-title-group">
+                        <h2>LIVE VEHICLE VIEW</h2>
+                        <span class="panel-sub">CARLA &bull; <span id="carlaTag">V032 Cockpit Telemetry</span></span>
+                    </div>
+
+                    <!-- CARLA Offline Graceful Fallback Banner (Section 7 & 35) -->
+                    <div class="carla-fallback-banner">
+                        <span class="fallback-dot"></span>
+                        <div class="fallback-txt">
+                            <strong>CARLA OFFLINE &bull; SUMO STATE AVAILABLE</strong>
+                            <span>Displaying high-fidelity vector simulation vehicle view</span>
+                        </div>
+                    </div>
+
+                    <!-- Camera View Controls -->
+                    <div class="camera-mode-group">
+                        <button class="cam-mode-btn active" data-mode="GTA" title="Satellite GTA Map Tracker">[ 🎮 GTA TOP-DOWN ]</button>
+                        <button class="cam-mode-btn" data-mode="FOLLOW" title="Perspective 3D Chase Camera">[ 3D CHASE ]</button>
+                        <button class="cam-mode-btn" data-mode="FRONT" title="Driver Front Windshield View">[ FRONT DASH ]</button>
+                        <button class="cam-mode-btn" data-mode="3D" title="Tactical Free Isometric Angle">[ ISOMETRIC ]</button>
+                    </div>
+                </div>
+
+                <div class="viewport-box">
+                    <canvas id="cockpitCanvas"></canvas>
+                    
+                    <!-- Real-time Tactical Notification Toast Alert -->
+                    <div id="vehicleNotificationToast" class="vehicle-toast hidden">
+                        <div class="toast-icon-wrap" id="toastIcon">🚨</div>
+                        <div class="toast-content">
+                            <div class="toast-header-row">
+                                <span class="toast-badge" id="toastBadge">CRITICAL HAZARD</span>
+                                <span class="toast-time font-mono" id="toastTime">10:04:12</span>
+                            </div>
+                            <div class="toast-title" id="toastTitle">COLLISION DETECTED AHEAD</div>
+                            <div class="toast-msg" id="toastMsg">Incident confirmed 250m ahead on Central Spine. AI preparing minimum-intervention bypass routing.</div>
+                            <div class="toast-action" id="toastAction">Recommended Action: Divert to North Tech Bypass</div>
+                        </div>
+                        <button id="toastCloseBtn" class="toast-close" title="Dismiss Alert">&times;</button>
+                    </div>
+
+                    <!-- Real-time HUD overlay on live canvas (Section 7) -->
+                    <div class="cockpit-hud-overlay">
+                        <div class="hud-pill hud-id font-mono" id="hudVehId">V032</div>
+                        <div class="hud-pill hud-speed font-mono" id="hudVehSpeed">42 km/h</div>
+                        <div class="hud-pill hud-lane font-mono" id="hudVehLane">LANE 2</div>
+                        <div class="hud-pill hud-autonomy" id="hudVehAutonomy">AUTONOMOUS</div>
+                    </div>
+
+                    <!-- GTA Mode Zoom / Target Overlay Controls -->
+                    <div class="gta-overlay-controls">
+                        <button id="btnGtaZoomIn" class="gta-btn" title="Zoom in map">+</button>
+                        <button id="btnGtaZoomOut" class="gta-btn" title="Zoom out map">&minus;</button>
+                        <button id="btnGtaCenter" class="gta-btn" title="Recenter on Ego Vehicle">&#x2299;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Vehicle Network Position & Route Map (Section 8) -->
+            <div class="panel-card network-pos-card">
+                <div class="panel-topbar">
+                    <div class="panel-title-group">
+                        <h2>VEHICLE POSITION MAP</h2>
+                        <span class="panel-sub">Active Corridor Topology &amp; Surrounding Fleet Context</span>
+                    </div>
+                    <div class="route-legend">
+                        <span class="leg-item"><span class="leg-dot cyan"></span> Current Vehicle</span>
+                        <span class="leg-item"><span class="leg-dot amber"></span> Alternative / Bypass</span>
+                        <span class="leg-item"><span class="leg-dot red"></span> Downstream Bottleneck</span>
+                    </div>
+                </div>
+
+                <div class="mini-viewport">
+                    <canvas id="miniMapCanvas"></canvas>
+                </div>
+
+                <!-- Previous vs New Route Comparison (Section 8 & 15) -->
+                <div class="route-diff-box" id="routeDiffBox">
+                    <div class="route-diff-row old-route">
+                        <span class="diff-tag tag-old">PREVIOUS ROUTE</span>
+                        <span class="diff-path font-mono" id="textOldRoute">CENTRAL_ENTRY &rarr; CENTRAL_MID_W &rarr; CENTRAL_CBD &rarr; CENTRAL_MID_E &rarr; CENTRAL_EXIT</span>
+                    </div>
+                    <div class="route-diff-row new-route">
+                        <span class="diff-tag tag-new">NEW ROUTE (OPTIMAL)</span>
+                        <span class="diff-path font-mono text-cyan" id="textNewRoute">CENTRAL_ENTRY &rarr; N_BYPASS_1 &rarr; N_BYPASS_2 &rarr; N_BYPASS_3 &rarr; N_BYPASS_4 &rarr; CENTRAL_EXIT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Counterfactual Decision Engine (Section 13 & 14) -->
+            <div class="panel-card cf-card">
+                <div class="panel-topbar">
+                    <div class="panel-title-group">
+                        <h2>COUNTERFACTUAL DECISION ENGINE</h2>
+                        <span class="panel-sub">Evaluating alternative actions for this vehicle before execution</span>
+                    </div>
+                    <span class="tag-evidence">DECISION EVIDENCE</span>
+                </div>
+
+                <!-- Candidate Decisions Matrix (Section 13) -->
+                <div class="cf-candidates-grid" id="cfCandidatesGrid">
+                    <div class="cf-cand-box">
+                        <span class="cand-act font-mono">KEEP</span>
+                        <span class="cand-delay font-mono text-red">300 sec delay</span>
+                        <span class="cand-desc">Maintain route &bull; Severe queue</span>
+                    </div>
+                    <div class="cf-cand-box active-winner">
+                        <span class="cand-act font-mono text-cyan">REROUTE</span>
+                        <span class="cand-delay font-mono text-green">180 sec delay</span>
+                        <span class="cand-desc">Divert to North Bypass &bull; Low queue</span>
+                    </div>
+                    <div class="cf-cand-box">
+                        <span class="cand-act font-mono">DISTRIBUTE</span>
+                        <span class="cand-delay font-mono text-green">140 sec delay</span>
+                        <span class="cand-desc">Corridor load balance</span>
+                    </div>
+                    <div class="cf-cand-box">
+                        <span class="cand-act font-mono">WAIT</span>
+                        <span class="cand-delay font-mono text-amber">210 sec delay</span>
+                        <span class="cand-desc">Variable speed metering</span>
+                    </div>
+                    <div class="cf-cand-box">
+                        <span class="cand-act font-mono">EMERGENCY</span>
+                        <span class="cand-delay font-mono text-cyan">95 sec delay</span>
+                        <span class="cand-desc">Clear priority corridor</span>
+                    </div>
+                    <div class="cf-cand-box">
+                        <span class="cand-act font-mono">DO_NOTHING</span>
+                        <span class="cand-delay font-mono text-red">300 sec delay</span>
+                        <span class="cand-desc">Zero overrides &bull; Queue spillover</span>
+                    </div>
+                </div>
+
+                <!-- Selected Decision Banner (Section 14) -->
+                <div class="selected-decision-card">
+                    <div class="sel-head">
+                        <div class="sel-title">
+                            <span class="sel-lbl">SELECTED ACTION:</span>
+                            <span class="sel-act font-mono text-cyan" id="selActionName">REROUTE</span>
+                        </div>
+                        <span class="conf-pill text-green">CONFIDENCE: HIGH</span>
+                    </div>
+                    <div class="sel-body">
+                        <p class="sel-evidence" id="selEvidence">
+                            <strong>Why this action?</strong> Predicted network delay: <strong>140 sec</strong> (vs KEEP: <strong>300 sec</strong>). 
+                            Vehicles requiring intervention: <strong>3</strong>. Expected regional congestion: <strong>LOW</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Route Change Metrics (Section 15) -->
+            <div class="panel-card rc-metrics-card">
+                <div class="panel-topbar">
+                    <div class="panel-title-group">
+                        <h2>ROUTE CHANGE DYNAMICS</h2>
+                        <span class="panel-sub">Measurable system delta for vehicle V032</span>
+                    </div>
+                    <span class="badge-status-update" id="rcStatusTag">ROUTE UPDATED &bull; ACTIVE</span>
+                </div>
+
+                <div class="rc-stats-row">
+                    <div class="rc-stat">
+                        <span class="rc-lbl">DISTANCE DELTA</span>
+                        <span class="rc-val font-mono text-cyan" id="rcDistDiff">+0.25 km</span>
+                    </div>
+                    <div class="rc-stat">
+                        <span class="rc-lbl">ESTIMATED TIME SAVED</span>
+                        <span class="rc-val font-mono text-green" id="rcTimeSaved">-48s (-36.5%)</span>
+                    </div>
+                    <div class="rc-stat">
+                        <span class="rc-lbl">PREDICTED TRAFFIC DELTA</span>
+                        <span class="rc-val font-mono text-green" id="rcTrafficDiff">-21%</span>
+                    </div>
+                    <div class="rc-stat">
+                        <span class="rc-lbl">INTERVENTION REASON</span>
+                        <span class="rc-val" id="rcReason">Bottleneck avoidance on central shortest path</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Decision Timeline & History Table (Section 20 & 21) -->
+            <div class="panel-card history-card">
+                <div class="panel-topbar">
+                    <div class="panel-title-group">
+                        <h2>DECISION TIMELINE &amp; VEHICLE HISTORY</h2>
+                        <span class="panel-sub">Sequential event trajectory &amp; TraCI action logs</span>
+                    </div>
+                    
+                    <div class="filter-btn-group">
+                        <button class="filter-btn active" data-filter="ALL">[ ALL ]</button>
+                        <button class="filter-btn" data-filter="ROUTES">[ ROUTES ]</button>
+                        <button class="filter-btn" data-filter="INCIDENTS">[ INCIDENTS ]</button>
+                        <button class="filter-btn" data-filter="EMERGENCY">[ EMERGENCY ]</button>
+                    </div>
+                </div>
+
+                <!-- Event Timeline Stepper (Section 20) -->
+                <div class="timeline-stepper" id="timelineList">
+                    <div class="timeline-event">
+                        <span class="t-time font-mono">14:21:04</span>
+                        <span class="t-desc">Vehicle V032 departed West Entry (Kodungaiyur)</span>
+                    </div>
+                    <div class="timeline-event">
+                        <span class="t-time font-mono">14:22:11</span>
+                        <span class="t-desc">Traffic load on CENTRAL_ENTRY reached 78%</span>
+                    </div>
+                    <div class="timeline-event active-alert">
+                        <span class="t-time font-mono text-red">14:22:18</span>
+                        <span class="t-desc text-red">Obstruction detected on Central Spine (CENTRAL_CBD)</span>
+                    </div>
+                    <div class="timeline-event">
+                        <span class="t-time font-mono text-cyan">14:22:20</span>
+                        <span class="t-desc">Counterfactual engine completed 6-action evaluation</span>
+                    </div>
+                    <div class="timeline-event active-action">
+                        <span class="t-time font-mono text-green">14:22:22</span>
+                        <span class="t-desc text-green">V032 REROUTE directive issued &bull; TraCI route updated</span>
+                    </div>
+                </div>
+
+                <!-- Decision History Table (Section 21) -->
+                <div class="table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>TIME</th>
+                                <th>EVENT</th>
+                                <th>ACTION</th>
+                                <th>IMPACT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td class="font-mono">14:22:22</td>
+                                <td>Accident Ahead</td>
+                                <td><span class="tag-action action-reroute">REROUTE</span></td>
+                                <td class="font-mono text-green">-36.5% delay</td>
+                            </tr>
+                            <tr>
+                                <td class="font-mono">14:17:05</td>
+                                <td>Congestion Wave</td>
+                                <td><span class="tag-action action-keep">KEEP</span></td>
+                                <td class="font-mono text-muted">Stable Flow</td>
+                            </tr>
+                            <tr>
+                                <td class="font-mono">14:10:43</td>
+                                <td>Junction Conflict</td>
+                                <td><span class="tag-action action-distribute">DISTRIBUTE</span></td>
+                                <td class="font-mono text-green">-12% load shift</td>
+                            </tr>
+                            <tr>
+                                <td class="font-mono">13:58:22</td>
+                                <td>Free Flow Routine</td>
+                                <td><span class="tag-action action-none">DO_NOTHING</span></td>
+                                <td class="font-mono text-muted">Optimal</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Telemetry, Traffic, Influence, Minimum Intervention, Corridor -->
+        <aside class="cockpit-right">
+            <!-- 1. Live Telemetry Panel (Section 9) -->
+            <div class="panel-card telemetry-card">
+                <div class="panel-topbar">
+                    <h2>LIVE TELEMETRY</h2>
+                    <span class="tag-telemetry font-mono">100Hz TraCI</span>
+                </div>
+
+                <div class="telemetry-grid">
+                    <div class="tel-item hero-tel">
+                        <span class="tel-lbl">CURRENT SPEED</span>
+                        <div class="tel-big font-mono" id="telSpeed">42.0 <span class="unit">km/h</span></div>
+                        <span class="tel-sub">Target: 45.0 km/h</span>
+                    </div>
+                    <div class="tel-item">
+                        <span class="tel-lbl">ACCELERATION</span>
+                        <div class="tel-val font-mono" id="telAccel">+0.8 <span class="unit">m/s&sup2;</span></div>
+                    </div>
+                    <div class="tel-item">
+                        <span class="tel-lbl">CURRENT LANE</span>
+                        <div class="tel-val font-mono" id="telLane">Lane 2</div>
+                    </div>
+                    <div class="tel-item">
+                        <span class="tel-lbl">HEADING</span>
+                        <div class="tel-val font-mono" id="telHeading">East 90&deg;</div>
+                    </div>
+                    <div class="tel-item">
+                        <span class="tel-lbl">DISTANCE REMAINING</span>
+                        <div class="tel-val font-mono" id="telDistRem">0.52 km</div>
+                    </div>
+                    <div class="tel-item">
+                        <span class="tel-lbl">ETA</span>
+                        <div class="tel-val font-mono text-cyan" id="telEta">1m 18s</div>
+                    </div>
+                    <div class="tel-item">
+                        <span class="tel-lbl">TRIP TIME</span>
+                        <div class="tel-val font-mono" id="telTrip">2m 45s</div>
+                    </div>
+                    <div class="tel-item">
+                        <span class="tel-lbl">AUTONOMY STATUS</span>
+                        <div class="tel-val text-green" id="telAutonomy">CONNECTED L4</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Traffic Condition Panel (Section 10) -->
+            <div class="panel-card traffic-cond-card">
+                <div class="panel-topbar">
+                    <h2>CURRENT TRAFFIC</h2>
+                    <span class="badge-traffic" id="tagTrafficCongestion">HIGH CONGESTION</span>
+                </div>
+
+                <div class="traffic-cond-body">
+                    <div class="traffic-stat-row">
+                        <span class="t-lbl">Current Road:</span>
+                        <span class="t-val text-cyan" id="trafRoad">CENTRAL_ENTRY (R18)</span>
+                    </div>
+                    <div class="progress-wrap">
+                        <div class="prog-head">
+                            <span>Traffic Load</span>
+                            <span class="font-mono text-amber" id="trafLoadPercent">78%</span>
+                        </div>
+                        <div class="prog-bar-bg">
+                            <div class="prog-bar-fill" id="barTrafLoad" style="width: 78%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="traffic-mini-grid">
+                        <div class="t-mini">
+                            <span class="t-mini-lbl">Average Speed</span>
+                            <span class="t-mini-val font-mono" id="trafAvgSpeed">31.0 km/h</span>
+                        </div>
+                        <div class="t-mini">
+                            <span class="t-mini-lbl">Queue</span>
+                            <span class="t-mini-val font-mono" id="trafQueue">46 vehicles</span>
+                        </div>
+                        <div class="t-mini">
+                            <span class="t-mini-lbl">Capacity</span>
+                            <span class="t-mini-val font-mono">250 veh/hr</span>
+                        </div>
+                    </div>
+
+                    <div class="traffic-prediction-sub">
+                        <div class="pred-head font-mono">PREDICTED TRAFFIC (+5 MIN)</div>
+                        <div class="pred-diff-row">
+                            <span>Expected Load: <strong class="font-mono text-red" id="predLoad">86%</strong></span>
+                            <span>Expected Speed: <strong class="font-mono" id="predSpeed">24 km/h</strong></span>
+                            <span>Queue: <strong class="font-mono" id="predQueue">71 veh</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. AI Traffic Prediction Chart (Section 11) -->
+            <div class="panel-card ai-pred-card">
+                <div class="panel-topbar">
+                    <h2>AI TRAFFIC FORECAST</h2>
+                    <span class="tag-model font-mono">Random Forest Regressor</span>
+                </div>
+
+                <div class="ai-forecast-body">
+                    <div class="forecast-pills-row">
+                        <div class="f-pill">
+                            <span class="f-lbl">NOW</span>
+                            <span class="f-val font-mono" id="fcNow">0.78</span>
+                        </div>
+                        <div class="f-pill">
+                            <span class="f-lbl">+5 MIN</span>
+                            <span class="f-val font-mono text-amber" id="fc5Min">0.86</span>
+                        </div>
+                        <div class="f-pill">
+                            <span class="f-lbl">+10 MIN</span>
+                            <span class="f-val font-mono text-red" id="fc10Min">0.91</span>
+                        </div>
+                        <div class="f-pill">
+                            <span class="f-lbl">R&sup2; FIT</span>
+                            <span class="f-val font-mono text-green">0.8781</span>
+                        </div>
+                    </div>
+
+                    <!-- Clean SVG Line Chart for Traffic Load (Section 11) -->
+                    <div class="sparkline-wrap">
+                        <svg class="traffic-sparkline" viewBox="0 0 300 80" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.4"/>
+                                    <stop offset="100%" stop-color="#00f2fe" stop-opacity="0.0"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Grid lines -->
+                            <line x1="0" y1="20" x2="300" y2="20" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3"/>
+                            <line x1="0" y1="50" x2="300" y2="50" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3"/>
+                            <!-- Chart Area -->
+                            <polygon id="svgChartArea" points="20,50 150,30 280,12 280,80 20,80" fill="url(#chartGrad)"/>
+                            <!-- Chart Line -->
+                            <polyline id="svgChartLine" points="20,50 150,30 280,12" fill="none" stroke="#00f2fe" stroke-width="2.5"/>
+                            <!-- Data Dots -->
+                            <circle id="svgDot1" cx="20" cy="50" r="4" fill="#00f2fe"/>
+                            <circle id="svgDot2" cx="150" cy="30" r="4" fill="#f59e0b"/>
+                            <circle id="svgDot3" cx="280" cy="12" r="4" fill="#ef4444"/>
+                            <!-- Axis Labels -->
+                            <text x="20" y="75" fill="#64748b" font-size="9" font-family="JetBrains Mono">NOW (0.78)</text>
+                            <text x="135" y="75" fill="#64748b" font-size="9" font-family="JetBrains Mono">+5 MIN (0.86)</text>
+                            <text x="235" y="75" fill="#64748b" font-size="9" font-family="JetBrains Mono">+10 MIN (0.91)</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Directives & System Notifications Feed -->
+            <div class="panel-card notifications-card" id="cardNotifications">
+                <div class="panel-topbar">
+                    <div class="panel-title-group">
+                        <h2>TACTICAL NOTIFICATIONS &amp; DIRECTIVES</h2>
+                        <span class="panel-sub">Real-Time Safety &amp; Autonomous Dispatch Event Stream</span>
+                    </div>
+                    <span class="badge-notif-count font-mono" id="notifBadgeCount">1 ACTIVE</span>
+                </div>
+
+                <div class="notifications-feed" id="notificationsFeed">
+                    <div class="notif-item notif-bypass">
+                        <div class="notif-item-icon">⚡</div>
+                        <div class="notif-item-body">
+                            <div class="notif-item-header">
+                                <span class="notif-item-tag">AI BYPASS DIRECTIVE</span>
+                                <span class="notif-item-time font-mono">LIVE</span>
+                            </div>
+                            <div class="notif-item-title">Minimum Intervention Route Activated</div>
+                            <div class="notif-item-desc">Diverted to North Tech Bypass before Central bottleneck. Conserves 140s travel time.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Current Incident Card (Section 12) -->
+            <div class="panel-card incident-card" id="cardIncident">
+                <div class="panel-topbar">
+                    <h2>CURRENT INCIDENT</h2>
+                    <span class="badge-incident" id="badgeIncidentSeverity">⚠ INCIDENT DETECTED</span>
+                </div>
+
+                <div class="incident-body">
+                    <div class="inc-row">
+                        <span class="inc-lbl">TYPE</span>
+                        <span class="inc-val font-mono text-red" id="incType">ACCIDENT</span>
+                    </div>
+                    <div class="inc-row">
+                        <span class="inc-lbl">LOCATION</span>
+                        <span class="inc-val" id="incLocation">CENTRAL_CBD / Junction J4</span>
+                    </div>
+                    <div class="inc-row">
+                        <span class="inc-lbl">DISTANCE AHEAD</span>
+                        <span class="inc-val font-mono" id="incDistance">420 m</span>
+                    </div>
+                    <div class="inc-row">
+                        <span class="inc-lbl">LANE IMPACT</span>
+                        <span class="inc-val font-mono" id="incLaneImpact">2 / 3 lanes blocked</span>
+                    </div>
+                    <div class="inc-alert-box">
+                        <span class="inc-alert-title">EXPECTED IMPACT</span>
+                        <span class="inc-alert-msg" id="incImpactMsg">High congestion upstream on Central Spine in 4–6 minutes</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Network Influence Analysis (Section 16) -->
+            <div class="panel-card influence-card">
+                <div class="panel-topbar">
+                    <h2>NETWORK INFLUENCE</h2>
+                    <span class="tag-influence font-mono">Top-k Influence</span>
+                </div>
+
+                <div class="influence-body">
+                    <div class="inf-hero-row">
+                        <div class="inf-score font-mono" id="infScore">87 <span class="inf-total">/ 100</span></div>
+                        <div class="inf-rating text-cyan" id="infRating">HIGH INFLUENCE &bull; CANDIDATE</div>
+                    </div>
+
+                    <div class="inf-factors">
+                        <div class="factor-row">
+                            <span class="factor-lbl">Bottleneck Proximity</span>
+                            <span class="factor-val font-mono" id="factBottleneck">92</span>
+                        </div>
+                        <div class="factor-row">
+                            <span class="factor-lbl">Shared Route Usage</span>
+                            <span class="factor-val font-mono" id="factSharedRoute">84</span>
+                        </div>
+                        <div class="factor-row">
+                            <span class="factor-lbl">Junction Influence</span>
+                            <span class="factor-val font-mono" id="factJunction">81</span>
+                        </div>
+                        <div class="factor-row">
+                            <span class="factor-lbl">Downstream Impact</span>
+                            <span class="factor-val font-mono" id="factDownstream">90</span>
+                        </div>
+                    </div>
+
+                    <div class="inf-footer">
+                        <span>Vehicles potentially affected: <strong class="font-mono text-cyan" id="infPotentiallyAffected">127</strong></span>
+                        <span>Downstream junctions: <strong class="font-mono">4</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Minimum-Intervention Coordination (Section 17) -->
+            <div class="panel-card min-intervention-card">
+                <div class="panel-topbar">
+                    <h2>MINIMUM INTERVENTION</h2>
+                    <span class="badge-reduction font-mono text-green">98% REDUCTION</span>
+                </div>
+
+                <div class="min-int-body">
+                    <!-- Funnel Flow (Section 17) -->
+                    <div class="int-funnel">
+                        <div class="funnel-step">
+                            <span class="funnel-num font-mono" id="funnelAffected">150</span>
+                            <span class="funnel-lbl">AFFECTED</span>
+                        </div>
+                        <span class="funnel-arrow">&rarr;</span>
+                        <div class="funnel-step">
+                            <span class="funnel-num font-mono text-cyan">INFLUENCE</span>
+                            <span class="funnel-lbl">ANALYSIS</span>
+                        </div>
+                        <span class="funnel-arrow">&rarr;</span>
+                        <div class="funnel-step active-funnel">
+                            <span class="funnel-num font-mono text-green" id="funnelSelected">3</span>
+                            <span class="funnel-lbl">HIGH-IMPACT</span>
+                        </div>
+                    </div>
+
+                    <div class="int-role-box" id="intRoleBox">
+                        <span class="int-role-tag font-mono text-cyan" id="intRoleTag">V032: INTERVENTION REQUIRED</span>
+                        <p class="int-role-desc">Selectively diverted to North Tech Bypass to protect central regional throughput.</p>
+                    </div>
+
+                    <div class="other-selected-row">
+                        <span class="other-lbl">Coordinated Fleet Vehicles:</span>
+                        <div class="other-chips" id="otherSelectedChips">
+                            <span class="chip-veh active">V032</span>
+                            <span class="chip-veh">V018</span>
+                            <span class="chip-veh">V022</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. Ripple Effect Analysis (Section 18) -->
+            <div class="panel-card ripple-card">
+                <div class="panel-topbar">
+                    <h2>RIPPLE EFFECT ANALYSIS</h2>
+                    <span class="tag-ripple">Cascade Prediction</span>
+                </div>
+
+                <div class="ripple-body">
+                    <div class="ripple-cascade-mini">
+                        <span class="r-node">Incident</span> &rarr;
+                        <span class="r-node">Queue</span> &rarr;
+                        <span class="r-node">Bypass Demand</span> &rarr;
+                        <span class="r-node">Interchange Load</span> &rarr;
+                        <span class="r-node active">Equilibrium</span>
+                    </div>
+
+                    <div class="ripple-compare-grid">
+                        <div class="r-box unmitigated">
+                            <span class="r-lbl">Without Intervention</span>
+                            <span class="r-val font-mono text-red">+18.4 min</span>
+                            <span class="r-sub">Severe ripple delay</span>
+                        </div>
+                        <div class="r-box mitigated">
+                            <span class="r-lbl">With Fleet Orchestrator</span>
+                            <span class="r-val font-mono text-green">+6.2 min</span>
+                            <span class="r-sub">12.2 min saved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. Emergency Corridor (Section 19) -->
+            <div class="panel-card emergency-card" id="cardEmergency">
+                <div class="panel-topbar">
+                    <h2>EMERGENCY CORRIDOR</h2>
+                    <span class="badge-emg-status" id="emgCorridorStatus">EMERGENCY ACTIVE</span>
+                </div>
+
+                <div class="emergency-body">
+                    <div class="emg-unit-row">
+                        <span class="emg-icon">🚑</span>
+                        <div class="emg-info">
+                            <span class="emg-id font-mono">AMB-01 (Ambulance)</span>
+                            <span class="emg-dest">Destination: East Terminal Hospital Center</span>
+                        </div>
+                        <span class="emg-dist font-mono text-cyan">1.8 km (3m 14s)</span>
+                    </div>
+
+                    <div class="emg-instruction-box">
+                        <span class="emg-inst-lbl">ACTION FOR V032:</span>
+                        <span class="emg-inst-txt font-mono text-green" id="emgActionForVeh">PROCEED ON NORTH BYPASS &bull; ROUTE CLEAR</span>
+                        <span class="emg-inst-sub">Emergency corridor maintained along Central Spine.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. Route Stability & Comm Status (Section 22 & 23) -->
+            <div class="panel-card stability-card">
+                <div class="panel-topbar">
+                    <h2>ROUTE STABILITY &amp; COMM</h2>
+                    <span class="badge-stable font-mono text-green">✓ ROUTE STABLE</span>
+                </div>
+
+                <div class="stability-body">
+                    <div class="stab-row">
+                        <span>Current Route Stability:</span>
+                        <strong class="font-mono text-green" id="stabScore">94%</strong>
+                    </div>
+                    <div class="stab-row">
+                        <span>Route Changes Executed:</span>
+                        <strong class="font-mono" id="stabCount">1</strong>
+                    </div>
+                    <div class="stab-row">
+                        <span>Last Route Change:</span>
+                        <span class="font-mono text-muted" id="stabLastTime">42 sec ago</span>
+                    </div>
+                    <div class="comm-status-box">
+                        <div class="comm-line"><span class="comm-dot green"></span> SUMO Engine: <strong class="font-mono">Connected</strong></div>
+                        <div class="comm-line"><span class="comm-dot green"></span> TraCI Bridge: <strong class="font-mono">Active (100Hz)</strong></div>
+                        <div class="comm-line"><span class="comm-dot amber"></span> CARLA Bridge: <strong class="font-mono">Offline (Fallback View)</strong></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script src="vehicle.js"></script>
+</body>
+</html>

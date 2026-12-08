@@ -1,0 +1,52 @@
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="connected_fleet" accel="2.6" decel="4.5" length="4.5" maxSpeed="15.0" color="0,242,254" guiShape="passenger"/>
+    <vType id="standard_car" accel="2.2" decel="4.0" length="4.5" maxSpeed="14.0" color="148,163,184" guiShape="passenger"/>
+    <vType id="ambulance" accel="3.5" decel="5.0" length="5.5" maxSpeed="20.0" color="236,72,153" guiShape="emergency" vClass="emergency"/>
+
+    <!-- Primary Naive Shortest Path (Central Corridor) -->
+    <route id="r_central_shortest" edges="B0B1 B1B2 B2B3"/>
+    
+    <!-- Next Shortest Alternative Paths (Congestion-free Bypasses) -->
+    <route id="r_north_bypass" edges="B0C0 C0C1 C1C2 C2B2 B2B3"/>
+    <route id="r_south_bypass" edges="B0A0 A0A1 A1A2 A2B2 B2B3"/>
+    
+    <!-- Secondary Arterial Cross Routes -->
+    <route id="r_west_to_east_c" edges="C0C1 C1C2 C2C3"/>
+    <route id="r_south_to_north" edges="A1B1 B1C1 C1D1"/>
+    <route id="r_diagonal" edges="A0B0 B0B1 B1C1 C1D1 D1D2"/>
+    <vehicle id="veh_0" type="connected_fleet" route="r_west_to_east_c" depart="1" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_1" type="standard_car" route="r_central_shortest" depart="4" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_2" type="connected_fleet" route="r_central_shortest" depart="7" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_3" type="standard_car" route="r_west_to_east_c" depart="10" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_4" type="connected_fleet" route="r_central_shortest" depart="13" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_5" type="standard_car" route="r_central_shortest" depart="16" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_6" type="connected_fleet" route="r_west_to_east_c" depart="19" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_7" type="standard_car" route="r_central_shortest" depart="22" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_8" type="connected_fleet" route="r_central_shortest" depart="25" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_9" type="standard_car" route="r_west_to_east_c" depart="28" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_10" type="connected_fleet" route="r_central_shortest" depart="31" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_11" type="standard_car" route="r_central_shortest" depart="34" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_12" type="connected_fleet" route="r_west_to_east_c" depart="37" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_13" type="standard_car" route="r_central_shortest" depart="40" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_14" type="connected_fleet" route="r_central_shortest" depart="43" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_15" type="standard_car" route="r_west_to_east_c" depart="46" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_16" type="connected_fleet" route="r_central_shortest" depart="49" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_17" type="standard_car" route="r_central_shortest" depart="52" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_18" type="connected_fleet" route="r_west_to_east_c" depart="55" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_19" type="standard_car" route="r_central_shortest" depart="58" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_20" type="connected_fleet" route="r_central_shortest" depart="61" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_21" type="standard_car" route="r_west_to_east_c" depart="64" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_22" type="connected_fleet" route="r_central_shortest" depart="67" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_23" type="standard_car" route="r_central_shortest" depart="70" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_24" type="connected_fleet" route="r_west_to_east_c" depart="73" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_25" type="standard_car" route="r_central_shortest" depart="76" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_26" type="connected_fleet" route="r_central_shortest" depart="79" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_27" type="standard_car" route="r_west_to_east_c" depart="82" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_28" type="connected_fleet" route="r_central_shortest" depart="85" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_29" type="standard_car" route="r_central_shortest" depart="88" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_30" type="connected_fleet" route="r_west_to_east_c" depart="91" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_31" type="standard_car" route="r_central_shortest" depart="94" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_32" type="connected_fleet" route="r_central_shortest" depart="97" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_33" type="standard_car" route="r_west_to_east_c" depart="100" departLane="best" departSpeed="max"/>
+    <vehicle id="veh_34" type="connected_fleet" route="r_central_shortest" depart="103" departLane="best" departSpeed="max"/>
+</routes>

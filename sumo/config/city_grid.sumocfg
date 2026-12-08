@@ -1,0 +1,16 @@
+<configuration>
+    <input>
+        <net-file value="../network/city_grid.net.xml"/>
+        <route-files value="../routes/city_traffic.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+        <step-length value="1"/>
+    </time>
+    <processing>
+        <collision.action value="none"/>
+        <time-to-teleport value="300"/>
+        <ignore-route-errors value="true"/>
+    </processing>
+</configuration>

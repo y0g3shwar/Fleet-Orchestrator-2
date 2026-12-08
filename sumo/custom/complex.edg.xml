@@ -1,0 +1,75 @@
+<edges>
+    <!-- 1. Central Arterial Corridor (The Primary Shortest Path: 3 Lanes, Speed 10.5 m/s) -->
+    <edge id="CENTRAL_ENTRY" from="W_ENTRY" to="W_JUNCT" numLanes="3" speed="10.5"/>
+    <edge id="CENTRAL_ENTRY_R" from="W_JUNCT" to="W_ENTRY" numLanes="3" speed="10.5"/>
+
+    <edge id="CENTRAL_MID_W" from="W_JUNCT" to="CBD_WEST" numLanes="3" speed="10.5"/>
+    <edge id="CENTRAL_MID_WR" from="CBD_WEST" to="W_JUNCT" numLanes="3" speed="10.5"/>
+
+    <edge id="CENTRAL_CBD" from="CBD_WEST" to="CBD_EAST" numLanes="3" speed="10.0"/>
+    <edge id="CENTRAL_CBDR" from="CBD_EAST" to="CBD_WEST" numLanes="3" speed="10.0"/>
+
+    <edge id="CENTRAL_MID_E" from="CBD_EAST" to="E_JUNCT" numLanes="3" speed="10.5"/>
+    <edge id="CENTRAL_MID_ER" from="E_JUNCT" to="CBD_EAST" numLanes="3" speed="10.5"/>
+
+    <edge id="CENTRAL_EXIT" from="E_JUNCT" to="E_TERMINAL" numLanes="3" speed="10.5"/>
+    <edge id="CENTRAL_EXIT_R" from="E_TERMINAL" to="E_JUNCT" numLanes="3" speed="10.5"/>
+
+    <!-- 2. North Bypass Corridor (Next Shortest Congestion-Free Path: 2 Lanes, Speed 11.5 m/s) -->
+    <edge id="N_BYPASS_1" from="W_JUNCT" to="N_WEST" numLanes="2" speed="10.0"/>
+    <edge id="N_BYPASS_1R" from="N_WEST" to="W_JUNCT" numLanes="2" speed="10.0"/>
+
+    <edge id="N_BYPASS_2" from="N_WEST" to="N_MID" numLanes="2" speed="11.5"/>
+    <edge id="N_BYPASS_2R" from="N_MID" to="N_WEST" numLanes="2" speed="11.5"/>
+
+    <edge id="N_BYPASS_3" from="N_MID" to="N_EAST" numLanes="2" speed="11.5"/>
+    <edge id="N_BYPASS_3R" from="N_EAST" to="N_MID" numLanes="2" speed="11.5"/>
+
+    <edge id="N_BYPASS_4" from="N_EAST" to="E_JUNCT" numLanes="2" speed="10.0"/>
+    <edge id="N_BYPASS_4R" from="E_JUNCT" to="N_EAST" numLanes="2" speed="10.0"/>
+
+    <!-- 3. South Boulevard Corridor (Alternative Free-Flow Corridor: 2 Lanes, Speed 11.0 m/s) -->
+    <edge id="S_BOULEVARD_1" from="W_JUNCT" to="S_WEST" numLanes="2" speed="10.0"/>
+    <edge id="S_BOULEVARD_1R" from="S_WEST" to="W_JUNCT" numLanes="2" speed="10.0"/>
+
+    <edge id="S_BOULEVARD_2" from="S_WEST" to="S_MID" numLanes="2" speed="11.0"/>
+    <edge id="S_BOULEVARD_2R" from="S_MID" to="S_WEST" numLanes="2" speed="11.0"/>
+
+    <edge id="S_BOULEVARD_3" from="S_MID" to="S_EAST" numLanes="2" speed="11.0"/>
+    <edge id="S_BOULEVARD_3R" from="S_EAST" to="S_MID" numLanes="2" speed="11.0"/>
+
+    <edge id="S_BOULEVARD_4" from="S_EAST" to="E_JUNCT" numLanes="2" speed="10.0"/>
+    <edge id="S_BOULEVARD_4R" from="E_JUNCT" to="S_EAST" numLanes="2" speed="10.0"/>
+
+    <!-- 4. Cross-Avenues connecting North, CBD, and South -->
+    <edge id="CBD_NORTH_LINK" from="N_MID" to="CBD_WEST" numLanes="2" speed="9.5"/>
+    <edge id="CBD_NORTH_LINK_R" from="CBD_WEST" to="N_MID" numLanes="2" speed="9.5"/>
+
+    <edge id="CBD_SOUTH_LINK" from="CBD_EAST" to="S_MID" numLanes="2" speed="9.5"/>
+    <edge id="CBD_SOUTH_LINK_R" from="S_MID" to="CBD_EAST" numLanes="2" speed="9.5"/>
+
+    <!-- 5. Outer District Arterials -->
+    <edge id="OUTER_NW" from="NW_PORT" to="N_WEST" numLanes="2" speed="10.0"/>
+    <edge id="OUTER_NW_R" from="N_WEST" to="NW_PORT" numLanes="2" speed="10.0"/>
+
+    <edge id="OUTER_SW" from="SW_CAMPUS" to="S_WEST" numLanes="2" speed="10.0"/>
+    <edge id="OUTER_SW_R" from="S_WEST" to="SW_CAMPUS" numLanes="2" speed="10.0"/>
+
+    <edge id="OUTER_NE" from="N_EAST" to="NE_TECH" numLanes="2" speed="10.0"/>
+    <edge id="OUTER_NE_R" from="NE_TECH" to="N_EAST" numLanes="2" speed="10.0"/>
+
+    <edge id="OUTER_SE" from="S_EAST" to="SE_LOGISTICS" numLanes="2" speed="10.0"/>
+    <edge id="OUTER_SE_R" from="SE_LOGISTICS" to="S_EAST" numLanes="2" speed="10.0"/>
+
+    <edge id="PORT_LINK_W" from="NW_PORT" to="W_ENTRY" numLanes="2" speed="9.5"/>
+    <edge id="PORT_LINK_WR" from="W_ENTRY" to="NW_PORT" numLanes="2" speed="9.5"/>
+
+    <edge id="CAMPUS_LINK_W" from="SW_CAMPUS" to="W_ENTRY" numLanes="2" speed="9.5"/>
+    <edge id="CAMPUS_LINK_WR" from="W_ENTRY" to="SW_CAMPUS" numLanes="2" speed="9.5"/>
+
+    <edge id="TECH_LINK_E" from="NE_TECH" to="E_TERMINAL" numLanes="2" speed="9.5"/>
+    <edge id="TECH_LINK_ER" from="E_TERMINAL" to="NE_TECH" numLanes="2" speed="9.5"/>
+
+    <edge id="LOGISTICS_LINK_E" from="SE_LOGISTICS" to="E_TERMINAL" numLanes="2" speed="9.5"/>
+    <edge id="LOGISTICS_LINK_ER" from="E_TERMINAL" to="SE_LOGISTICS" numLanes="2" speed="9.5"/>
+</edges>
